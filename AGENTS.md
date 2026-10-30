@@ -4,7 +4,7 @@ Scope: entire repository. **Trispark (Match3-Board)** is a portable **Godot 4.7*
 
 ## Start small: task router
 
-Work from current `main` and check for user changes. Read the README and only the owning scripts, adjacent caller and relevant test before modifying code.
+Inspect the current authorized branch and `main`; check for user changes. Read the README and only the owning scripts, adjacent caller and relevant test before modifying code.
 
 | Problem | Start here | Focused evidence |
 | --- | --- | --- |
@@ -37,8 +37,41 @@ godot --version
 python3 scripts/ci/run_tests.py --godot godot --timeout 60
 ```
 
-The runner imports the project and checks seven headless regressions; it is the source of truth for the CI test set. For changes to drag, slide, highlight, animation or inspector UI, also test `addons/trispark/demo/demo.tscn` interactively: headless green does **not** prove the visuals or interaction. Check `.github/workflows/godot-regression.yml` before changing commands or engine pins.
+The runner imports the project and selects the checked-in headless regressions; it is the source of truth for the current CI test set. For changes to drag, slide, highlight, animation or inspector UI, also test `addons/trispark/demo/demo.tscn` interactively: headless green does **not** prove the visuals or interaction. Check `.github/workflows/godot-regression.yml` before changing commands or engine pins.
 
 ## Completion contract
 
 Deliver a minimal, reviewable diff, update relevant public docs/examples and add a regression for changed behavior. Honor explicit authorization to commit to `main`, recheck the current head first, never force-push and do not overwrite unrelated edits. Report what was verified, what was not run (including graphical/touch tests), and link the published commit.
+
+## Feature contract and evidence
+
+Before changing behavior, record a short contract in the task or review:
+
+- Observable problem and acceptance example.
+- Existing state owner, direct consumers and reusable native/addon mechanism.
+- Smallest missing behavior; defaults, serialized fields, signals and compatibility affected.
+- Focused reproduction, failure/cancel case and integration evidence.
+
+Keep one writable owner for each state. Prefer an existing extension point to a
+second manager; keep host-game policy outside the addon. A new shared abstraction
+needs two concrete independent consumer scenarios, not two copies of one demo.
+Trace actual instantiation, signal connections and teardown: a class name found
+by search does not prove that the scene uses it.
+
+Read branch/HEAD, source signatures and the nearest caller/test before trusting
+old chat, roadmap or generated summaries. Use narrow searches and expand context
+only when dependencies require it. Preserve tracked UIDs; generate new ones with
+Godot. Review exported names, enums, defaults and save formats against the base
+revision; document migration/version decisions for incompatible changes.
+
+Validate progressively: documentation paths/links for docs-only work; import and
+focused regression for logic; full existing suite for shared contracts; graphical
+input/editor and clean addon-only installation for affected surfaces. Tests must
+assert observable behavior, not repeat implementation details. Include invalid
+input, repeated invocation, cancellation, freed references or tree reentry when
+the changed lifetime permits them. Do not turn this list into speculative scope.
+
+Report the owner, real wiring, changed contract, exact checks/results and skipped
+checks. Separate static review, engine execution, graphical/device observation
+and benchmarks. No invented quality, performance or agent-productivity gains;
+compare baseline/final on the same scenario and hardware before quantifying.
